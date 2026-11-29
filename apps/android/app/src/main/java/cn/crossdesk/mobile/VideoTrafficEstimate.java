@@ -8,10 +8,11 @@ import java.util.Locale;
  * pixel per second at 30 fps, scaled by sqrt(fps / 30) and the adaptation
  * preference's headroom. This is the bitrate needed to keep the full
  * resolution while the picture is changing; a still screen uses far less,
- * and on a fast network the encoder may go up to the 20 Mbps network cap.
+ * and on a fast direct network the encoder may go up to the 80 Mbps cap.
  */
 final class VideoTrafficEstimate {
-    static final long MAX_NETWORK_BPS = 20_000_000L;
+    /** MiniRTC's direct-path ceiling; relayed paths stop at 20 Mbps. */
+    static final long MAX_NETWORK_BPS = 80_000_000L;
     private static final double BITS_PER_PIXEL_30FPS = 2.70;
 
     private VideoTrafficEstimate() {}

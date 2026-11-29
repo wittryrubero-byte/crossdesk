@@ -205,7 +205,7 @@ final class SessionControls extends FrameLayout {
             int[] rates=settings.frameRates();String[] rateLabels=new String[rates.length];for(int i=0;i<rates.length;i++)rateLabels[i]=rates[i]+" fps";
             settingRows.add(new SettingRow(body,1,L10n.tr("画面采集帧率"),rateLabels,rates));ui.gap(body,12);
             settingRows.add(new SettingRow(body,2,L10n.tr("画面偏好"),RemoteVideoSettings.preferences(),new int[]{0,1,2}));
-            TextView trafficNote=ui.text(L10n.tr("流量为画面变化时的估算值；画面静止时几乎不耗流量，网速很快时最高约 2.5 MB/s。"),10,false);
+            TextView trafficNote=ui.text(L10n.tr("流量为画面变化时的估算值；画面静止时几乎不耗流量；网速很快时，直连最高约 10 MB/s，中继最高约 2.5 MB/s。"),10,false);
             trafficNote.setTextColor(SECONDARY);trafficNote.setPadding(0,ui.dp(8),0,0);body.addView(trafficNote);
             renderVideoSettings();
         }
