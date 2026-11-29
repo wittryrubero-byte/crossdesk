@@ -134,9 +134,22 @@ int ConfigCenter::Load() {
     ini_->SetBoolValue(section_, "desktop_realtime_rate_control", desktop_realtime_rate_control_.load());
     persist_config_migration = true;
   }
-  const long codec = ini_->GetLongValue(section_, "video_encode_format", 0);
+  // Prefer H.265: it is only negotiated when both ends have hardware HEVC
+  // encode and decode, otherwise MiniRTC uses H.264. At 4K it halves frame
+  // sizes and noticeably cuts latency. Move the old H.264 default once; an
+  // explicit H.264 choice made after this migration is kept.
+  long codec = ini_->GetLongValue(section_, "video_encode_format",
+                                  static_cast<long>(VIDEO_ENCODE_FORMAT::H265));
+  if (!ini_->GetBoolValue(section_, "video_encode_format_prefers_h265", false)) {
+    if (codec == static_cast<long>(VIDEO_ENCODE_FORMAT::H264)) {
+      codec = static_cast<long>(VIDEO_ENCODE_FORMAT::H265);
+      ini_->SetLongValue(section_, "video_encode_format", codec);
+    }
+    ini_->SetBoolValue(section_, "video_encode_format_prefers_h265", true);
+    persist_config_migration = true;
+  }
   video_encode_format_ = codec >= 0 && codec <= static_cast<long>(VIDEO_ENCODE_FORMAT::H265)
-      ? static_cast<VIDEO_ENCODE_FORMAT>(codec) : VIDEO_ENCODE_FORMAT::H264;
+      ? static_cast<VIDEO_ENCODE_FORMAT>(codec) : VIDEO_ENCODE_FORMAT::H265;
 
   const char* turn_mode_value = ini_->GetValue(section_, "turn_mode", nullptr);
   if (turn_mode_value != nullptr && strlen(turn_mode_value) > 0) {
